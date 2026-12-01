@@ -1,25 +1,30 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
-from .model_arch import emoji_classifier, label_to_emoji
+from contextlib import asynccontextmanager
 
-app = FastAPI()
+from fastapi import FastAPI, Request
+from pydantic import BaseModel
+
+from .inference import custom_model, load_custom_model
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.emoji_classifier, app.state.vocab = load_custom_model()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
 
 class PredictionRequest(BaseModel):
     text: str
 
+
 @app.post("/api/predict")
-def predict(request: PredictionRequest):
+def predict(payload: PredictionRequest, request: Request):
     return {
-        "input": request.text,
-        "custom_model": {
-            "emoji": {emoji},
-            "confidence": 0.85
-        },
-        "transformer_model": {
-            "emoji": "🎉",
-            "confidence": 0.92
-        }
+        "input": payload.text,
+        "custom_model": custom_model(
+            payload.text, request.app.state.emoji_classifier, request.app.state.vocab
+        ),
+        "transformer_model": None,
     }
-
-
-

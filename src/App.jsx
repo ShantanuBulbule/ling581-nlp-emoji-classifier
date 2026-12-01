@@ -20,8 +20,11 @@ async function predictEmoji(text) {
 }
 
 function ModelResult({ title, detail, prediction, waiting, unavailable, tone }) {
-  const hasPrediction = typeof prediction?.emoji === 'string' && prediction.emoji.trim()
-  const status = waiting ? 'Classifying…' : hasPrediction ? 'Prediction' : 'Awaiting prediction'
+  const predictions = Array.isArray(prediction)
+    ? prediction
+    : prediction
+      ? [prediction]
+      : []
 
   return (
     <article className={`model model--${tone}`}>
@@ -29,15 +32,33 @@ function ModelResult({ title, detail, prediction, waiting, unavailable, tone }) 
         <h3>{title}</h3>
         <p>{detail}</p>
       </div>
-      <div className="model-result" aria-live="polite">
-        <span className="result-emoji" aria-hidden={!hasPrediction} role={hasPrediction ? 'img' : undefined}
-          aria-label={hasPrediction ? `Predicted emoji ${prediction.emoji}` : undefined}>
-          {hasPrediction ? prediction.emoji : '—'}
-        </span>
-        <div>
-          <strong>{hasPrediction ? 'Predicted emoji' : waiting ? status : unavailable ? 'Unavailable' : status}</strong>
-          {hasPrediction && prediction.label && <p>{prediction.label}</p>}
-        </div>
+
+      <div aria-live="polite">
+        {predictions.length > 0 ? (
+          <ol>
+            {predictions.map(({ emoji, label, confidence }) => (
+              <li key={`${emoji}-${label ?? ''}`}>
+                <div className="model-result">
+                  <span className="result-emoji">{emoji}</span>
+                  <div>
+                    {label && <p>{label}</p>}
+                    {typeof confidence === 'number' && (
+                      <strong>{(confidence * 100).toFixed(1)}%</strong>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="model-result">
+            {waiting
+              ? 'Classifying…'
+              : unavailable
+                ? 'Unavailable'
+                : 'Awaiting prediction'}
+          </p>
+        )}
       </div>
     </article>
   )
@@ -99,27 +120,32 @@ export default function App() {
       </form>
 
       <section aria-labelledby="results-heading" aria-busy={waiting}>
-        <h2 id="results-heading">Model predictions</h2>
-        {submittedText && <p className="submitted">Results for “{submittedText}”</p>}
-        <div className="models">
-          <ModelResult
-            title="Fine-tuned model"
-            detail="Pretrained Hugging Face model"
-            tone="lavender"
-            prediction={result?.transformer_model}
-            waiting={waiting}
-            unavailable={result !== null}
-          />
-          <ModelResult
-            title="Our PyTorch model"
-            detail="Trained from scratch"
-            tone="mint"
-            prediction={result?.custom_model}
-            waiting={waiting}
-            unavailable={result !== null}
-          />
-        </div>
-      </section>
-    </main>
+      <h2 id="results-heading">Model predictions</h2>
+
+      {submittedText && (
+        <p className="submitted">Results for “{submittedText}”</p>
+      )}
+
+      <div className="models">
+        <ModelResult
+          title="Fine-tuned model"
+          detail="Pretrained Hugging Face model"
+          tone="lavender"
+          prediction={result?.transformer_model}
+          waiting={waiting}
+          unavailable={result !== null}
+        />
+
+        <ModelResult
+          title="Our PyTorch model"
+          detail="Trained from scratch"
+          tone="mint"
+          prediction={result?.custom_model}
+          waiting={waiting}
+          unavailable={result !== null}
+        />
+      </div>
+    </section>
+        </main>
   )
 }

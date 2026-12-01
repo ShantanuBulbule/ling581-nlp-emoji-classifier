@@ -14,7 +14,7 @@ npm run dev
 With the Python dependencies installed in `.venv`, start FastAPI from the project root in a separate terminal:
 
 ```sh
-.venv/bin/python -m uvicorn backend.app:app --reload --port 8000
+.venv/bin/python -m uvicorn backend.app:app --port 8000
 ```
 
 The frontend sends `POST /api/predict` with a JSON body containing `{"text":"the user's input"}`. During local development, Vite forwards `/api` requests to FastAPI on port 8000. For a separate API origin, set `VITE_CLASSIFY_URL` to the full endpoint URL in `.env.local` and allow the frontend origin in the API's CORS configuration.
@@ -28,6 +28,6 @@ The endpoint returns a JSON object with these fields:
 }
 ```
 
-Each panel displays the emoji and an optional label. Return `null` or omit the field when a model is unavailable. The current FastAPI route returns hardcoded sample predictions for both models.
+Each panel displays the emoji and an optional label. The FastAPI route returns `null` for the transformer until that model is connected.
 
-The Python backend will load `emoji-model.pth`. The frontend treats both models through the same response format and leaves the Hugging Face model selection to the backend.
+At startup, the backend loads the vocabulary from `notebooks/emoji_prediction/vocab.json` and opens the PyTorch checkpoint at `notebooks/emoji-model`. It reuses them for each prediction.
