@@ -23,6 +23,7 @@ def load_custom_model():
         model = EmojiClassifier(vocab_size=len(ids))
     
     model.load_state_dict(weights, assign=True)
+    # can change to "cuda" if you have a GPU and want to use it
     model.to("mps" if torch.backends.mps.is_available() else "cpu")
     return model.eval(), ids
 

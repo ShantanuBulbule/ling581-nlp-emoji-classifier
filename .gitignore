@@ -1,19 +1,33 @@
 # Logs
 logs
 *.log
+__pycache__/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+node_modules/
+dist/
+dist-ssr/
 *.local
+notebooks/lfm3-emoji/
+notebooks/lfm3-emoji-base/
+notebooks/lfm3-emoji.zip
+notebooks/emoji-model
+notebooks/emoji_prediction/vocab.json
+notebooks/emoji_prediction/train_text.txt
+notebooks/emoji_prediction/train_labels.txt
+notebooks/emoji_prediction/test_text.txt
+notebooks/emoji_prediction/test_labels.txt
+
 
 # Editor directories and files
 .vscode/*
+*.pyc
+.env.local
+.venv/
 !.vscode/extensions.json
 .idea
 .DS_Store

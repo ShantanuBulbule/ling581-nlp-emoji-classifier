@@ -43,7 +43,7 @@ function ModelResult({ title, detail, prediction, waiting, unavailable, tone }) 
                   <div>
                     {label && <p>{label}</p>}
                     {typeof confidence === 'number' && (
-                      <strong>{(confidence * 100).toFixed(1)}%</strong>
+                      <strong>{(confidence * 100).toFixed(2)}%</strong>
                     )}
                   </div>
                 </div>
@@ -129,7 +129,7 @@ export default function App() {
       <div className="models">
         <ModelResult
           title="Fine-tuned model"
-          detail="Pretrained Hugging Face model"
+          detail="LFM3 with an emoji classification head"
           tone="lavender"
           prediction={result?.transformer_model}
           waiting={waiting}
