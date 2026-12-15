@@ -7,6 +7,8 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
+from .device import select_device
+
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_BUNDLE_DIR = PROJECT_DIR / "notebooks" / "lfm3-emoji"
@@ -33,7 +35,7 @@ class LFM3EmojiClassifier(nn.Module):
         return self.head(final_state.float())
 
 
-def load_lfm3_model(bundle_dir=None):
+def load_lfm3_model(bundle_dir=None, *, device=None):
     bundle_dir = Path(
         bundle_dir or os.environ.get("LFM3_EMOJI_DIR", DEFAULT_BUNDLE_DIR)
     ).expanduser()
@@ -53,13 +55,7 @@ def load_lfm3_model(bundle_dir=None):
         os.environ.get("LFM3_BASE_MODEL_DIR", DEFAULT_BASE_DIR)
     ).expanduser()
     base_source = str(local_base) if local_base.exists() else config["base_model"]
-    device = os.environ.get("LFM3_DEVICE") or (
-        "cuda" if torch.cuda.is_available()
-        else "mps" if torch.backends.mps.is_available()
-        else "cpu"
-    )
-    if device not in {"cuda", "mps", "cpu"}:
-        raise ValueError("LFM3_DEVICE must be cuda, mps, or cpu")
+    device = select_device(device or os.environ.get("LFM3_DEVICE") or "auto")
     dtype = torch.float16
 
     tokenizer = AutoTokenizer.from_pretrained(

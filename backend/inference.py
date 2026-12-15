@@ -3,13 +3,15 @@ from pathlib import Path
 
 import torch
 
+from .device import select_device
 from .model_arch import EmojiClassifier, label_to_emoji
 from .preprocessing import encode
 
 NOTEBOOKS_DIR = Path(__file__).resolve().parents[1] / "notebooks"
 
 
-def load_custom_model():
+def load_custom_model(*, device="auto"):
+    device = select_device(device)
     torch.set_num_threads(2)
     vocab_path = NOTEBOOKS_DIR / "emoji_prediction" / "vocab.json"
     ids = json.loads(vocab_path.read_text(encoding="utf-8"))
@@ -23,8 +25,7 @@ def load_custom_model():
         model = EmojiClassifier(vocab_size=len(ids))
     
     model.load_state_dict(weights, assign=True)
-    # can change to "cuda" if you have a GPU and want to use it
-    model.to("mps" if torch.backends.mps.is_available() else "cpu")
+    model.to(device)
     return model.eval(), ids
 
 
