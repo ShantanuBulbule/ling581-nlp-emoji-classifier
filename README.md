@@ -47,7 +47,7 @@ To access the app, open `http://localhost:5173`. The app returns responses from 
 The prepared data comes from the [Emoji Prediction Datasets MMS repository](https://github.com/hikari-NYU/Emoji_Prediction_Datasets_MMS). The repository's [conversion script](convert_dataset.py) is the starting point for preparing the raw CSVs. Use the project's prepared files to reproduce the benchmark below.
 
 ## AI-Assisted Coding Statement
-AI (Gemma 4 31B) was used for assistance in using the PyTorch API to implement the LSTM model.
+AI (Gemma 4 31B) was used for assistance in using the PyTorch API to implement the LSTM model. ChatGPT 6.2 Sol was used to help with building the front end application along with setting up training for the fine-tuned LFM3 model and testing.
 
 ## Citations
 
