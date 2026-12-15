@@ -14,9 +14,23 @@ python3 -m venv .venv
 npm ci
 ```
 
+### Files to share outside GitHub
+
+A fresh clone includes the code and `notebooks/emoji_prediction/mapping.txt`. To share a working copy of the two-model demo, give users these three artifacts separately:
+
+| File to share | Where it goes | What it provides |
+| --- | --- | --- |
+| `emoji-model` (about 1.04 GiB) | `notebooks/emoji-model` | The LSTM checkpoint. It exceeds GitHub's regular per-file limit. |
+| `vocab.json` (about 73 MiB) | `notebooks/emoji_prediction/vocab.json` | The word IDs for that exact LSTM checkpoint. Git ignores this file to keep the checkout small. |
+| `lfm3-emoji.zip` (or the complete `lfm3-emoji/` folder) | Extract into `notebooks/` to create `notebooks/lfm3-emoji/` | The trained LoRA adapter, classifier head, tokenizer, configuration, and emoji mapping. Git ignores this export. |
+
+For an **offline setup**, also share the full LFM3 base checkpoint in `notebooks/lfm3-emoji-base/`, including `model.safetensors`, the configuration, and the model code. With internet access, FastAPI fetches these files from Hugging Face on first startup.
+
+For **training or evaluation**, share `train_text.txt`, `train_labels.txt`, `test_text.txt`, and `test_labels.txt` separately as needed. The app's prediction endpoint can run without the dataset. For the benchmark alone, users only need the two test files in addition to the runtime setup.
+
 ### Put the model files in place
 
-A fresh clone has the code and the LSTM label mapping. Get the **matching LSTM checkpoint and vocabulary** and the **fine-tuned LFM3 export** from the project team. These files are kept outside Git. Extract `lfm3-emoji.zip` into `notebooks/` so the files are in the following locations:
+After extracting the LFM3 export, check the layout:
 
 ```text
 notebooks/
@@ -31,7 +45,10 @@ notebooks/
     ├── adapter/
     │   ├── adapter_config.json
     │   └── adapter_model.safetensors
-    └── tokenizer/                      # keep all files from the export
+    └── tokenizer/
+        ├── tokenizer.json
+        ├── tokenizer_config.json
+        └── chat_template.jinja
 ```
 
 - **LSTM.** Use the `vocab.json` from the same training run as `emoji-model`. Keep the label mapping from that run as well if you replace the original checkpoint.
