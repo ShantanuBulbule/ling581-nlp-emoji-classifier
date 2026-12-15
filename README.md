@@ -1,23 +1,53 @@
 # Emoji NLP
 
-## Criteria
-- Enough background provided for person unfamiliar with topic
-- The work is well motivated
-- The key technical system components is clear
-- The technical implementation is reasonably clear
-- Comprehendable research questions and analysis/evaluation methods in technical report
-- Appropriate description of project challenges and how the team handled and overcame them
-- Compelling live demo with examples
-- Explain external tools and dependencies
-- Explain possible domains of use / users
-- Explain posible extensions to project / use cases
+## Local App
+To run the app locally:
+```
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm ci
+```
+Start the backend:
+```
+.venv/bin/python -m uvicorn backend.app:app --port 8000
+```
+Start the frontend (in a separate terminal):
+```
+npm run dev
+```
 
-## convert_dataset.py
-The converted dataset is too large for GitHub. To convert it yourself, follow these instructions.
+To access the app, open `http://localhost:5173`. The app returns responses from both of the pre-trained models (the fine-tuned model and the LSTM).
 
-First, clone the dataset from `https://github.com/hikari-NYU/Emoji_Prediction_Datasets_MMS`.
+## Train the LSTM on Google Colab
 
-TODO
+1. Open [notebooks/emoji_classifier.ipynb](notebooks/emoji_classifier.ipynb) in Google Colab. Select **Runtime → Change runtime type → GPU**.
+2. Copy the five files below to **My Drive/emoji_prediction/**.
+
+   ```text
+   My Drive/emoji_prediction/
+   ├── train_text.txt
+   ├── train_labels.txt
+   ├── test_text.txt
+   ├── test_labels.txt
+   └── mapping.txt
+   ```
+
+3. Run the notebook from the top and grant access when the Drive mount prompts you. The notebook uses `/content/drive/MyDrive/emoji_prediction` and defaults to 100,000 training examples and five epochs.
+4. The original save cell writes `/content/emoji-model`. To use the new model in the app, add a cell after training that exports the matching `ids` vocabulary:
+
+   ```python
+   import json
+
+   with open("/content/vocab.json", "w", encoding="utf-8") as file:
+       json.dump(ids, file, ensure_ascii=False)
+   ```
+
+5. Download both files from the Colab **Files** panel before disconnecting. Copy `emoji-model` to `notebooks/`, and copy `vocab.json` and the same training `mapping.txt` to `notebooks/emoji_prediction/`. Restart the backend to load the new checkpoint.
+
+The prepared data comes from the [Emoji Prediction Datasets MMS repository](https://github.com/hikari-NYU/Emoji_Prediction_Datasets_MMS). The repository's [conversion script](convert_dataset.py) is the starting point for preparing the raw CSVs. Use the project's prepared files to reproduce the benchmark below.
+
+## AI-Assisted Coding Statement
+AI (Gemma 4 31B) was used for assistance in using the PyTorch API to implement the LSTM model.
 
 ## Citations
 
